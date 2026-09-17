@@ -7,9 +7,9 @@ import { CheckCircle2, Globe, Lock, ExternalLink, PartyPopper, Sparkles, Wifi, W
 // ============================
 const DEFAULT_SHEETS_API_URL = 'https://script.google.com/macros/s/AKfycbzPtdKQtyibcPb0UXiYgYxZKjT8Cbbo_I1mYnXkt1IG4Ap0mbv6l4KGvlOts03qSCDAgw/exec';
 const POLL_INTERVAL_MS = 5000;
-const SITE_NAME = "경기도교육청";
-const SITE_TARGET = "중앙도서관";
-const PROJECT_NAME = "이전 통합 모니터링";
+const SITE_NAME = "K-에듀파인";
+const SITE_TARGET = "운영환경";
+const PROJECT_NAME = "고도화 시스템";
 const APP_VERSION = "v3.0";
 
 // ============================
