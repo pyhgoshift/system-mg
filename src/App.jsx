@@ -8,8 +8,8 @@ import { CheckCircle2, Globe, Lock, ExternalLink, PartyPopper, Sparkles, Wifi, W
 const DEFAULT_SHEETS_API_URL = 'https://script.google.com/macros/s/AKfycbzPtdKQtyibcPb0UXiYgYxZKjT8Cbbo_I1mYnXkt1IG4Ap0mbv6l4KGvlOts03qSCDAgw/exec';
 const POLL_INTERVAL_MS = 5000;
 const SITE_NAME = "K-에듀파인";
-const SITE_TARGET = "운영환경";
-const PROJECT_NAME = "고도화 시스템";
+const SITE_TARGET = "운영환경 고도화";
+const PROJECT_NAME = "이전통합 모니터링";
 const APP_VERSION = "v3.0";
 
 // ============================
@@ -210,7 +210,7 @@ function Header({ now, stats, connStatus, titleConfig }) {
         <h1 className="text-xl md:text-4xl font-black tracking-[0.1em] md:tracking-[0.3em] text-transparent bg-clip-text bg-gradient-to-r from-slate-200 via-white to-slate-200 drop-shadow-[0_0_30px_rgba(255,255,255,0.3)] leading-tight md:leading-tight" style={{
           fontFamily: '"Pretendard", sans-serif'
         }}>
-          {titleConfig.org1} <span className="text-emerald-400">{titleConfig.org2}</span> <br className="md:hidden" /> {titleConfig.subtitle}
+          {titleConfig.org1} <span className="text-emerald-400">{titleConfig.org2}</span> <br className="md:hidden" /> <span className="text-sky-400">{titleConfig.subtitle}</span>
         </h1>
       </div>
       
