@@ -56,13 +56,13 @@ const DEMO_TASKS = [
 ];
 
 export default function Dashboard() {
-  const [tasks, setTasks] = useState(DEMO_TASKS);
+  const [tasks, setTasks] = useState(DEFAULT_SHEETS_API_URL ? [] : DEMO_TASKS);
   const [tick, setTick] = useState(0);
   const [now, setNow] = useState(new Date());
   const [verifiedUrls, setVerifiedUrls] = useState(new Set());
   const [verifyingId, setVerifyingId] = useState(null);
   const [celebrating, setCelebrating] = useState(false);
-  const [connStatus, setConnStatus] = useState('demo');
+  const [connStatus, setConnStatus] = useState(DEFAULT_SHEETS_API_URL ? 'connecting' : 'demo');
   const [lastSync, setLastSync] = useState(null);
   const [sheetUrl, setSheetUrl] = useState(DEFAULT_SHEETS_API_URL);
   const [titleConfig, setTitleConfig] = useState({
@@ -78,23 +78,26 @@ export default function Dashboard() {
   }, []);
 
   useEffect(() => {
-    if (sheetUrl) {
-      setConnStatus('connecting');
-      const fetchData = async () => {
-        try {
-          const res = await fetch(sheetUrl);
-          const json = await res.json();
-          if (json.ok && Array.isArray(json.tasks)) {
-            setTasks(json.tasks);
-            setConnStatus('connected');
-            setLastSync(new Date());
-          }
-        } catch (err) { setConnStatus('error'); }
-      };
-      fetchData();
-      const poll = setInterval(fetchData, POLL_INTERVAL_MS);
-      return () => clearInterval(poll);
+    if (!sheetUrl) {
+      setConnStatus('demo');
+      setTasks(DEMO_TASKS);
+      return;
     }
+    setConnStatus('connecting');
+    const fetchData = async () => {
+      try {
+        const res = await fetch(sheetUrl);
+        const json = await res.json();
+        if (json.ok && Array.isArray(json.tasks)) {
+          setTasks(json.tasks);
+          setConnStatus('connected');
+          setLastSync(new Date());
+        }
+      } catch (err) { setConnStatus('error'); }
+    };
+    fetchData();
+    const poll = setInterval(fetchData, POLL_INTERVAL_MS);
+    return () => clearInterval(poll);
   }, [sheetUrl]);
 
   const stats = useMemo(() => {
@@ -158,7 +161,7 @@ export default function Dashboard() {
             </div>
           </div>
         </div>
-        <DataMigrationVisual tasks={tasks} flowingTasks={flowingTasks} tick={tick} overall={stats.overall} />
+        <DataMigrationVisual tasks={tasks} flowingTasks={flowingTasks} tick={tick} overall={stats.overall} connStatus={connStatus} />
         <div className="hidden md:block scale-95 origin-top">
           <CapsuleGauges tasks={tasks} />
         </div>
@@ -242,7 +245,7 @@ function StatTableRow({ label, value, color }) {
   );
 }
 
-function DataMigrationVisual({ tasks, flowingTasks, tick, overall }) {
+function DataMigrationVisual({ tasks, flowingTasks, tick, overall, connStatus }) {
   const [isMobile, setIsMobile] = React.useState(typeof window !== 'undefined' && window.innerWidth < 768);
   
   React.useEffect(() => {
@@ -411,8 +414,22 @@ function DataMigrationVisual({ tasks, flowingTasks, tick, overall }) {
         ))}
       </div>
 
+      {/* 최초 구글 시트 로딩 / 연결 대기 오버레이 */}
+      {tasks.length === 0 && (
+        <div className="absolute inset-0 z-40 flex flex-col items-center justify-center pointer-events-none">
+          <div className="px-6 py-4 md:px-10 md:py-5 bg-black/70 backdrop-blur-xl rounded-2xl border border-cyan-500/30 shadow-[0_0_40px_rgba(34,211,238,0.15)] flex items-center gap-3">
+            <div className={`w-3 h-3 rounded-full animate-ping ${connStatus === 'error' ? 'bg-rose-400' : 'bg-cyan-400'}`} />
+            <span className="text-sm md:text-xl font-black tracking-wide text-white/90">
+              {connStatus === 'error'
+                ? '구글 시트 연결을 확인하는 중입니다... (5초마다 재시도)'
+                : '구글 시트 실시간 데이터를 불러오는 중...'}
+            </span>
+          </div>
+        </div>
+      )}
+
       {/* 100% 달성 시 축하 오버레이 */}
-      {overall === 100 && (
+      {tasks.length > 0 && overall === 100 && (
         <div className="absolute inset-0 z-40 flex flex-col items-center justify-center pointer-events-none">
           <div className="px-6 py-4 md:px-10 md:py-6 bg-black/60 backdrop-blur-xl rounded-3xl border border-emerald-500/40 shadow-[0_0_50px_rgba(52,211,153,0.2)] flex flex-col items-center gap-2 md:gap-4 animate-in zoom-in duration-500">
             <PartyPopper className="w-10 h-10 md:w-16 md:h-16 text-emerald-400 animate-bounce" />
